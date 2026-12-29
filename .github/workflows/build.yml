@@ -13,16 +13,18 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Unzip project
-        run: unzip -o kamar-impian.zip
-      - name: Fix AGP version
-        run: grep -rl "8.2.1" app/android | xargs sed -i "s/8.2.1/8.5.2/g" || true
-      - name: Build Debug
-        working-directory: app
+      - name: Build
         run: |
+          mkdir -p extracted
+          unzip -o kamar-impian.zip -d extracted
+          PROJECT_DIR=$(dirname "$(find extracted -name pubspec.yaml | head -n 1)")
+          echo "Project di: $PROJECT_DIR"
+          grep -rl "8.2.1" "$PROJECT_DIR/android" | xargs sed -i "s/8.2.1/8.5.2/g" || true
+          cd "$PROJECT_DIR"
           flutter pub get
           flutter build apk --debug
+          cp build/app/outputs/flutter-apk/app-debug.apk $GITHUB_WORKSPACE/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          path: app-debug.apk Lo
