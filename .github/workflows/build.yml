@@ -6,10 +6,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Buka ZIP
-        run: |
-          unzip -o kamar-impian.zip -d app
-          ls -R app | head -n 100
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,12 +13,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Unzip project
+        run: unzip -o kamar-impian.zip
+      - name: Fix AGP version
+        run: grep -rl "8.2.1" app/android | xargs sed -i "s/8.2.1/8.5.2/g" || true
       - name: Build Debug
+        working-directory: app
         run: |
-          cd app
           flutter pub get
           flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
-          name: kamar-impian-debug
+          name: app-debug
           path: app/build/app/outputs/flutter-apk/app-debug.apk
